@@ -8,7 +8,7 @@ Gewürfelt wird mit echten Würfeln am Tisch – die App übernimmt Punkte, Rege
 - 1–4 Spieler mit eigenen Namen, Zielpunktzahl frei wählbar (Standard 10.000)
 - Zug-Mechanik: Punkte „auf der Hand“ sammeln → **Punkte sichern** (aufs Konto) oder **Nullwurf** (Zug verloren)
 - Hausregeln im Setup:
-  - **Einstiegshürde**: Aus / 350 / 500 / 1.000 (in einem Zug zu sichern, bevor das Konto eröffnet wird)
+  - **Mindestpunkte pro Zug**: Aus / 350 / 500 / 1.000 – wahlweise in **jedem Zug** (darunter = Nullwurf) oder **nur zum Einstieg** (Konto eröffnen)
   - **Spielende**: Sofortiger Sieg oder Schlussrunde (alle anderen haben noch je einen Zug)
   - **Exakt treffen**: Überwurf verfällt wie ein Nullwurf
 - **Rückgängig** für jeden einzelnen Schritt (auch nach Spielende)

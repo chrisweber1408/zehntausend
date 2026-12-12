@@ -119,8 +119,8 @@ export function SetupScreen({ state, dispatch }: { state: GameState; dispatch: D
         </Section>
 
         <Section
-          title="Einstiegshürde"
-          hint="Mindestpunkte, die in einem einzigen Zug gesichert werden müssen, bevor das Konto eröffnet wird."
+          title="Mindestpunkte pro Zug"
+          hint="Wer beim Sichern darunter liegt, kann nicht sichern – der Zug zählt als Nullwurf."
         >
           <Segment
             options={ENTRY_OPTIONS}
@@ -128,6 +128,31 @@ export function SetupScreen({ state, dispatch }: { state: GameState; dispatch: D
             onChange={(entryThreshold) => set({ entryThreshold })}
             label={(v) => (v === 0 ? 'Aus' : fmt(v))}
           />
+          {settings.entryThreshold > 0 && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  ['everyTurn', 'In jedem Zug', `Jeder Zug muss mindestens ${fmt(settings.entryThreshold)} bringen.`],
+                  ['entry', 'Nur zum Einstieg', `Nur der erste gesicherte Zug braucht ${fmt(settings.entryThreshold)}, danach zählt alles.`],
+                ] as const
+              ).map(([mode, title, desc]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => set({ thresholdMode: mode })}
+                  className={cx(
+                    'rounded-2xl border p-4 text-left transition active:scale-[0.98]',
+                    settings.thresholdMode === mode
+                      ? 'border-emerald-400 bg-emerald-500/15 ring-2 ring-emerald-400'
+                      : 'border-slate-700 bg-slate-800 hover:bg-slate-700',
+                  )}
+                >
+                  <div className="text-lg font-bold">{title}</div>
+                  <div className="text-sm text-slate-400">{desc}</div>
+                </button>
+              ))}
+            </div>
+          )}
         </Section>
 
         <Section title={`Spielende bei ${fmt(settings.target || 0)}`}>

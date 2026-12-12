@@ -3,7 +3,9 @@ import { ACCENTS, cx } from './ui'
 
 export function PlayerCard({ state, index }: { state: GameCore; index: number }) {
   const p = state.players[index]
-  const { target, entryThreshold } = state.settings
+  const { target, thresholdMode } = state.settings
+  // Bei "In jedem Zug" gibt es keinen Einstiegsstatus pro Spieler – die Regel steht in der Kopfzeile.
+  const entryThreshold = thresholdMode === 'entry' ? state.settings.entryThreshold : 0
   const active = state.phase === 'playing' && state.current === index
   const accent = ACCENTS[index % ACCENTS.length]
   const pending = active ? state.turnPoints : 0

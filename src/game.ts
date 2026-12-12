@@ -2,10 +2,13 @@
 
 export type EntryThreshold = 0 | 350 | 500 | 1000
 export type EndMode = 'instant' | 'finalRound'
+/** 'entry' = nur zum Kontoeröffnen, 'everyTurn' = in jedem Zug Mindestpunkte nötig. */
+export type ThresholdMode = 'entry' | 'everyTurn'
 
 export interface Settings {
   target: number
   entryThreshold: EntryThreshold
+  thresholdMode: ThresholdMode
   endMode: EndMode
   exactTarget: boolean
 }
@@ -80,7 +83,7 @@ export function createInitialState(): GameState {
   return {
     version: 1,
     phase: 'setup',
-    settings: { target: 10000, entryThreshold: 0, endMode: 'finalRound', exactTarget: false },
+    settings: { target: 10000, entryThreshold: 0, thresholdMode: 'everyTurn', endMode: 'finalRound', exactTarget: false },
     playerCount: 2,
     playerNames: Array.from({ length: MAX_PLAYERS }, (_, i) => defaultName(i)),
     players: [],
@@ -102,10 +105,17 @@ export function bankBlockReason(s: GameCore): string | null {
   if (s.turnPoints <= 0) return 'Erst Punkte sammeln'
   const p = s.players[s.current]
   const threshold = s.settings.entryThreshold
-  if (!p.opened && s.turnPoints < threshold) {
-    return `Einstieg: noch ${fmt(threshold - s.turnPoints)} nötig`
+  if (thresholdApplies(s, p) && s.turnPoints < threshold) {
+    const label = s.settings.thresholdMode === 'everyTurn' ? 'Minimum' : 'Einstieg'
+    return `${label}: noch ${fmt(threshold - s.turnPoints)} nötig`
   }
   return null
+}
+
+/** Muss dieser Spieler in diesem Zug die Mindestpunktzahl erreichen? */
+export function thresholdApplies(s: GameCore, p: Player): boolean {
+  if (s.settings.entryThreshold <= 0) return false
+  return s.settings.thresholdMode === 'everyTurn' || !p.opened
 }
 
 /** Würde Sichern bei "Exakt treffen" überwerfen? */
@@ -248,7 +258,7 @@ export function reducer(state: GameState, action: Action): GameState {
       }
 
       const players = patchPlayer(s.players, idx, { score: newScore, opened: true, turns: p.turns + 1 })
-      const justOpened = !p.opened && entryThreshold > 0
+      const justOpened = !p.opened && entryThreshold > 0 && s.settings.thresholdMode === 'entry'
       const bankNotice: Notice = {
         kind: 'bank',
         text: justOpened
@@ -347,7 +357,11 @@ export function loadState(): GameState {
     if (parsed?.version !== 1 || !Array.isArray(parsed.players) || !parsed.settings) {
       return createInitialState()
     }
-    return { ...createInitialState(), ...parsed, notice: null, history: parsed.history ?? [] }
+    const initial = createInitialState()
+    // Ältere Spielstände kennen neue Einstellungen evtl. noch nicht → mit Standardwerten auffüllen.
+    const settings = { ...initial.settings, ...parsed.settings }
+    const history = (parsed.history ?? []).map((h) => ({ ...h, settings: { ...initial.settings, ...h.settings } }))
+    return { ...initial, ...parsed, settings, notice: null, history }
   } catch {
     return createInitialState()
   }

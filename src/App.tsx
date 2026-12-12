@@ -47,7 +47,11 @@ export default function App() {
             {fmt(settings.target)}
           </span>
           {settings.entryThreshold > 0 && (
-            <span className="rounded-full bg-slate-800 px-3 py-1">Einstieg {fmt(settings.entryThreshold)}</span>
+            <span className="rounded-full bg-slate-800 px-3 py-1">
+              {settings.thresholdMode === 'everyTurn'
+                ? `Min. ${fmt(settings.entryThreshold)} pro Zug`
+                : `Einstieg ${fmt(settings.entryThreshold)}`}
+            </span>
           )}
           <span className="rounded-full bg-slate-800 px-3 py-1">
             {settings.endMode === 'instant' ? 'Sofortsieg' : 'Mit Schlussrunde'}
