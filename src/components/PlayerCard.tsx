@@ -21,7 +21,7 @@ export function PlayerCard({ state, index }: { state: GameCore; index: number })
       ? 'Hat das Ziel erreicht'
       : fr.remaining.includes(index)
         ? 'Letzter Zug offen'
-        : 'Letzter Zug gespielt'
+        : 'Kein Zug mehr'
 
   return (
     <div

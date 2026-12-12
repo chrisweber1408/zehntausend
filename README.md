@@ -9,7 +9,7 @@ Gewürfelt wird mit echten Würfeln am Tisch – die App übernimmt Punkte, Rege
 - Zug-Mechanik: Punkte „auf der Hand“ sammeln → **Punkte sichern** (aufs Konto) oder **Nullwurf** (Zug verloren)
 - Hausregeln im Setup:
   - **Mindestpunkte pro Zug**: Aus / 350 / 500 / 1.000 – wahlweise in **jedem Zug** (darunter = Nullwurf) oder **nur zum Einstieg** (Konto eröffnen)
-  - **Spielende**: Sofortiger Sieg oder Schlussrunde (alle anderen haben noch je einen Zug)
+  - **Spielende**: Sofortiger Sieg oder Schlussrunde (die laufende Runde wird zu Ende gespielt – nur wer nach dem Auslöser noch dran ist, hat einen letzten Zug)
   - **Exakt treffen**: Überwurf verfällt wie ein Nullwurf
 - **Rückgängig** für jeden einzelnen Schritt (auch nach Spielende)
 - Spielstand wird automatisch im `localStorage` gespeichert (Reload-sicher)

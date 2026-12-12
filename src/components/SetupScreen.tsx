@@ -160,7 +160,7 @@ export function SetupScreen({ state, dispatch }: { state: GameState; dispatch: D
             {(
               [
                 ['instant', 'Sofortiger Sieg', 'Wer das Ziel zuerst erreicht, gewinnt sofort.'],
-                ['finalRound', 'Schlussrunde', 'Alle anderen haben noch je einen Zug – höchste Punktzahl gewinnt.'],
+                ['finalRound', 'Schlussrunde', 'Die Runde wird zu Ende gespielt – wer danach noch dran ist, hat einen letzten Zug. Höchste Punktzahl gewinnt.'],
               ] as const
             ).map(([mode, title, desc]) => (
               <button

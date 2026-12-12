@@ -162,9 +162,14 @@ function patchPlayer(players: Player[], index: number, patch: Partial<Player>): 
   return players.map((p, i) => (i === index ? { ...p, ...patch } : p))
 }
 
-/** Reihenfolge der übrigen Spieler, beginnend nach `from`. */
-function othersAfter(from: number, count: number): number[] {
-  return Array.from({ length: count - 1 }, (_, k) => (from + 1 + k) % count)
+/**
+ * Spieler, die in der laufenden Runde nach `from` noch dran sind – also bis
+ * vor den Startspieler. Wer in dieser Runde schon geworfen hat, ist nicht dabei.
+ */
+function restOfRound(from: number, startPlayer: number, count: number): number[] {
+  const rest: number[] = []
+  for (let i = (from + 1) % count; i !== startPlayer; i = (i + 1) % count) rest.push(i)
+  return rest
 }
 
 /** Beendet den Zug des aktiven Spielers und bestimmt, wer als Nächstes dran ist. */
@@ -271,7 +276,7 @@ export function reducer(state: GameState, action: Action): GameState {
         return commit(state, { ...s, players, turnPoints: 0, turnLog: [], phase: 'finished', notice: null })
       }
       if (reached && !s.finalRound) {
-        const remaining = othersAfter(idx, players.length)
+        const remaining = restOfRound(idx, s.startPlayer, players.length)
         if (remaining.length === 0) {
           return commit(state, { ...s, players, turnPoints: 0, turnLog: [], phase: 'finished', notice: null })
         }
@@ -284,7 +289,7 @@ export function reducer(state: GameState, action: Action): GameState {
           current: remaining[0],
           notice: {
             kind: 'finalRound',
-            text: `${p.name} hat ${fmt(target)} erreicht! Schlussrunde – jeder hat noch einen Zug.`,
+            text: `${p.name} hat ${fmt(target)} erreicht! Die Runde wird zu Ende gespielt.`,
           },
         })
       }
