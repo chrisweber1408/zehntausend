@@ -42,14 +42,17 @@ export function Btn({ variant = 'neutral', className, children, ...rest }: BtnPr
   )
 }
 
-export function Modal({ children, onClose }: { children: ReactNode; onClose?: () => void }) {
+export function Modal({ children, onClose, wide }: { children: ReactNode; onClose?: () => void; wide?: boolean }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-3xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+        className={cx(
+          'flex max-h-full w-full flex-col overflow-y-auto rounded-3xl border border-slate-700 bg-slate-900 p-6 shadow-2xl',
+          wide ? 'max-w-3xl' : 'max-w-lg',
+        )}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

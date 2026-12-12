@@ -4,6 +4,7 @@ import { SetupScreen } from './components/SetupScreen'
 import { PlayerCard } from './components/PlayerCard'
 import { TurnPanel } from './components/TurnPanel'
 import { ConfirmNewGame, KeypadModal, WinnerModal } from './components/Dialogs'
+import { HistoryModal } from './components/HistoryModal'
 import { Btn, cx } from './components/ui'
 
 const NOTICE_STYLES = {
@@ -18,6 +19,7 @@ export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, loadState)
   const [keypadOpen, setKeypadOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   useEffect(() => saveState(state), [state])
 
@@ -27,7 +29,22 @@ export default function App() {
     return () => clearTimeout(t)
   }, [state.notice])
 
-  if (state.phase === 'setup') return <SetupScreen state={state} dispatch={dispatch} />
+  const historyModal = historyOpen && (
+    <HistoryModal
+      records={state.results}
+      onClose={() => setHistoryOpen(false)}
+      onClear={() => dispatch({ type: 'CLEAR_RESULTS' })}
+    />
+  )
+
+  if (state.phase === 'setup') {
+    return (
+      <>
+        <SetupScreen state={state} dispatch={dispatch} onShowHistory={() => setHistoryOpen(true)} />
+        {historyModal}
+      </>
+    )
+  }
 
   const { settings, finalRound } = state
   const cols = state.players.length
@@ -60,9 +77,14 @@ export default function App() {
             {settings.endMode === 'instant' ? 'Sofortsieg' : 'Mit Schlussrunde'}
           </span>
         </div>
-        <Btn variant="ghost" className="ml-auto h-11 px-4 text-sm" onClick={() => setConfirmOpen(true)}>
-          Neues Spiel
-        </Btn>
+        <div className="ml-auto flex gap-2">
+          <Btn variant="ghost" className="h-11 px-4 text-sm" onClick={() => setHistoryOpen(true)}>
+            📜 Historie{state.results.length > 0 ? ` (${state.results.length})` : ''}
+          </Btn>
+          <Btn variant="ghost" className="h-11 px-4 text-sm" onClick={() => setConfirmOpen(true)}>
+            Neues Spiel
+          </Btn>
+        </div>
       </header>
 
       {finalRound && state.phase === 'playing' && (
@@ -116,8 +138,11 @@ export default function App() {
           onRematch={() => dispatch({ type: 'REMATCH' })}
           onNewGame={() => dispatch({ type: 'NEW_GAME' })}
           onUndo={() => dispatch({ type: 'UNDO' })}
+          onShowHistory={() => setHistoryOpen(true)}
+          records={state.results}
         />
       )}
+      {historyModal}
     </div>
   )
 }

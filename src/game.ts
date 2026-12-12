@@ -51,8 +51,20 @@ export interface GameCore {
   notice: Notice | null
 }
 
+/** Ergebnis eines beendeten Spiels für die Historie. */
+export interface GameRecord {
+  id: string
+  finishedAt: number
+  target: number
+  rounds: number
+  players: { name: string; score: number }[]
+}
+
 export interface GameState extends GameCore {
+  /** Undo-Stapel des laufenden Spiels. */
   history: GameCore[]
+  /** Beendete Spiele (bleibt über Revanche/Neues Spiel hinweg erhalten). */
+  results: GameRecord[]
 }
 
 export type Action =
@@ -67,6 +79,7 @@ export type Action =
   | { type: 'REMATCH' }
   | { type: 'NEW_GAME' }
   | { type: 'DISMISS_NOTICE' }
+  | { type: 'CLEAR_RESULTS' }
 
 export const MAX_PLAYERS = 4
 export const POINT_BUTTONS = [50, 100, 200, 300, 400, 500, 600, 1000]
@@ -94,6 +107,7 @@ export function createInitialState(): GameState {
     finalRound: null,
     notice: null,
     history: [],
+    results: [],
   }
 }
 
@@ -149,13 +163,55 @@ export function roundNumber(s: GameCore): number {
 // ---------- Reducer ----------
 
 function core(s: GameState): GameCore {
-  const { history, ...rest } = s
+  const { history, results, ...rest } = s
   return rest
 }
 
-/** Neuer Zustand mit dem vorherigen Zustand auf dem Undo-Stapel. */
+function makeRecord(s: GameCore): GameRecord {
+  const finishedAt = Date.now()
+  return {
+    id: `${finishedAt}-${Math.random().toString(36).slice(2, 7)}`,
+    finishedAt,
+    target: s.settings.target,
+    rounds: Math.max(...s.players.map((p) => p.turns)),
+    players: s.players.map((p) => ({ name: p.name, score: p.score })),
+  }
+}
+
+/**
+ * Neuer Zustand mit dem vorherigen Zustand auf dem Undo-Stapel.
+ * Endet das Spiel mit diesem Schritt, wird das Ergebnis in die Historie geschrieben.
+ */
 function commit(prev: GameState, next: GameCore): GameState {
-  return { ...next, history: [...prev.history, core(prev)].slice(-HISTORY_LIMIT) }
+  const justFinished = next.phase === 'finished' && prev.phase !== 'finished'
+  return {
+    ...next,
+    history: [...prev.history, core(prev)].slice(-HISTORY_LIMIT),
+    results: justFinished ? [...prev.results, makeRecord(next)] : prev.results,
+  }
+}
+
+export interface PlayerTally {
+  name: string
+  wins: number
+  games: number
+  points: number
+}
+
+/** Siegbilanz pro Spielername (Unentschieden zählt für alle Erstplatzierten als Sieg). */
+export function tally(records: GameRecord[]): PlayerTally[] {
+  const map = new Map<string, PlayerTally>()
+  for (const r of records) {
+    const best = Math.max(...r.players.map((p) => p.score))
+    for (const p of r.players) {
+      const t = map.get(p.name) ?? { name: p.name, wins: 0, games: 0, points: 0 }
+      t.games += 1
+      t.points += p.score
+      if (p.score === best) t.wins += 1
+      map.set(p.name, t)
+    }
+  }
+  return [...map.values()].sort((a, b) => b.wins - a.wins || b.points - a.points)
 }
 
 function patchPlayer(players: Player[], index: number, patch: Partial<Player>): Player[] {
@@ -226,6 +282,7 @@ export function reducer(state: GameState, action: Action): GameState {
         finalRound: null,
         notice: null,
         history: [],
+        results: state.results,
       }
     }
 
@@ -309,10 +366,13 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'UNDO': {
       if (state.history.length === 0) return state
       const prev = state.history[state.history.length - 1]
+      // Wird das Spielende zurückgenommen, verschwindet auch der Historien-Eintrag.
+      const unfinishing = state.phase === 'finished' && prev.phase !== 'finished'
       return {
         ...prev,
         notice: { kind: 'info', text: 'Letzter Schritt rückgängig gemacht' },
         history: state.history.slice(0, -1),
+        results: unfinishing ? state.results.slice(0, -1) : state.results,
       }
     }
 
@@ -349,6 +409,8 @@ export function reducer(state: GameState, action: Action): GameState {
     }
     case 'DISMISS_NOTICE':
       return state.notice ? { ...state, notice: null } : state
+    case 'CLEAR_RESULTS':
+      return { ...state, results: [] }
   }
 }
 
@@ -366,7 +428,8 @@ export function loadState(): GameState {
     // Ältere Spielstände kennen neue Einstellungen evtl. noch nicht → mit Standardwerten auffüllen.
     const settings = { ...initial.settings, ...parsed.settings }
     const history = (parsed.history ?? []).map((h) => ({ ...h, settings: { ...initial.settings, ...h.settings } }))
-    return { ...initial, ...parsed, settings, notice: null, history }
+    const results = Array.isArray(parsed.results) ? parsed.results : []
+    return { ...initial, ...parsed, settings, notice: null, history, results }
   } catch {
     return createInitialState()
   }

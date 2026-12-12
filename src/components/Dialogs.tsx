@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { fmt, ranking, type GameCore } from '../game'
+import { fmt, ranking, type GameCore, type GameRecord } from '../game'
+import { TallyLine } from './HistoryModal'
 import { ACCENTS, Btn, Modal, cx } from './ui'
 
 export function KeypadModal({ onSubmit, onClose }: { onSubmit: (n: number) => void; onClose: () => void }) {
@@ -71,9 +72,11 @@ interface WinnerProps {
   onRematch: () => void
   onNewGame: () => void
   onUndo: () => void
+  onShowHistory: () => void
+  records: GameRecord[]
 }
 
-export function WinnerModal({ state, canUndo, onRematch, onNewGame, onUndo }: WinnerProps) {
+export function WinnerModal({ state, canUndo, onRematch, onNewGame, onUndo, onShowHistory, records }: WinnerProps) {
   const ranked = ranking(state.players)
   const winners = ranked.filter((r) => r.place === 1)
   const title =
@@ -102,13 +105,19 @@ export function WinnerModal({ state, canUndo, onRematch, onNewGame, onUndo }: Wi
           </li>
         ))}
       </ol>
-      <div className="mt-6 grid gap-3">
+      <div className="mt-3">
+        <TallyLine records={records} />
+      </div>
+      <div className="mt-4 grid gap-3">
         <Btn variant="primary" className="h-16 text-xl" onClick={onRematch}>
           🔁 Revanche mit gleichen Spielern
         </Btn>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           <Btn variant="ghost" className="h-14" onClick={onUndo} disabled={!canUndo}>
             ↶ Rückgängig
+          </Btn>
+          <Btn variant="ghost" className="h-14" onClick={onShowHistory}>
+            📜 Historie
           </Btn>
           <Btn variant="ghost" className="h-14" onClick={onNewGame}>
             Neues Spiel

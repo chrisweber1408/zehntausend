@@ -54,7 +54,15 @@ function Segment<T extends string | number>({
   )
 }
 
-export function SetupScreen({ state, dispatch }: { state: GameState; dispatch: Dispatch<Action> }) {
+export function SetupScreen({
+  state,
+  dispatch,
+  onShowHistory,
+}: {
+  state: GameState
+  dispatch: Dispatch<Action>
+  onShowHistory: () => void
+}) {
   const { settings, playerCount, playerNames } = state
   const set = (s: Partial<typeof settings>) => dispatch({ type: 'SET_SETTINGS', settings: s })
   const targetInvalid = !settings.target || settings.target < 100
@@ -74,6 +82,9 @@ export function SetupScreen({ state, dispatch }: { state: GameState; dispatch: D
             <h1 className="text-4xl font-black tracking-tight">10.000</h1>
             <p className="text-slate-400">Zehntausend · Punkte-Tracker für den Spieltisch</p>
           </div>
+          <Btn variant="ghost" className="ml-auto h-12 px-4" onClick={onShowHistory}>
+            📜 Historie{state.results.length > 0 ? ` (${state.results.length})` : ''}
+          </Btn>
         </header>
 
         <Section title="Anzahl Spieler">
