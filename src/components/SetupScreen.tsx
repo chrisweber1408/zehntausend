@@ -57,10 +57,15 @@ function Segment<T extends string | number>({
 export function SetupScreen({ state, dispatch }: { state: GameState; dispatch: Dispatch<Action> }) {
   const { settings, playerCount, playerNames } = state
   const set = (s: Partial<typeof settings>) => dispatch({ type: 'SET_SETTINGS', settings: s })
+  const targetInvalid = !settings.target || settings.target < 100
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl space-y-8 px-5 py-8 sm:px-8">
+    <div className="flex h-full flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        className="mx-auto max-w-3xl space-y-8 px-5 pb-8 sm:px-8"
+        style={{ paddingTop: 'max(2rem, env(safe-area-inset-top))' }}
+      >
         <header className="flex items-center gap-4">
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-emerald-500 text-4xl shadow-lg shadow-emerald-500/30">
             🎲
@@ -210,16 +215,28 @@ export function SetupScreen({ state, dispatch }: { state: GameState; dispatch: D
             </span>
           </button>
         </Section>
-
-        <Btn
-          variant="primary"
-          className="h-20 w-full text-2xl shadow-lg shadow-emerald-500/20"
-          onClick={() => dispatch({ type: 'START' })}
-          disabled={!settings.target || settings.target < 100}
-        >
-          Spiel starten ▶
-        </Btn>
       </div>
+      </div>
+
+      {/* Fester Fuß: Start-Button bleibt immer sichtbar und liegt über Home-Balken/Browserleiste. */}
+      <footer
+        className="shrink-0 border-t border-slate-800 bg-slate-950/95 px-5 pt-4 sm:px-8"
+        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+      >
+        <div className="mx-auto max-w-3xl">
+          {targetInvalid && (
+            <p className="mb-2 text-center font-semibold text-amber-300">Zielpunktzahl muss mindestens 100 sein.</p>
+          )}
+          <Btn
+            variant="primary"
+            className="h-20 w-full text-2xl shadow-lg shadow-emerald-500/20"
+            onClick={() => dispatch({ type: 'START' })}
+            disabled={targetInvalid}
+          >
+            Spiel starten ▶
+          </Btn>
+        </div>
+      </footer>
     </div>
   )
 }

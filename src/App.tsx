@@ -33,7 +33,10 @@ export default function App() {
   const cols = state.players.length
 
   return (
-    <div className="flex h-full flex-col gap-3 p-3 sm:p-4" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
+    <div className="flex h-full flex-col gap-3 p-3 sm:p-4" style={{
+        paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+      }}>
       {/* Kopfzeile */}
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
