@@ -5,6 +5,7 @@ import { PlayerCard } from './components/PlayerCard'
 import { TurnPanel } from './components/TurnPanel'
 import { ConfirmNewGame, KeypadModal, WinnerModal } from './components/Dialogs'
 import { HistoryModal } from './components/HistoryModal'
+import { FullscreenButton } from './components/FullscreenButton'
 import { Btn, cx } from './components/ui'
 
 const NOTICE_STYLES = {
@@ -78,6 +79,7 @@ export default function App() {
           </span>
         </div>
         <div className="ml-auto flex gap-2">
+          <FullscreenButton className="h-11 px-3 text-sm" />
           <Btn variant="ghost" className="h-11 px-4 text-sm" onClick={() => setHistoryOpen(true)}>
             📜 Historie{state.results.length > 0 ? ` (${state.results.length})` : ''}
           </Btn>

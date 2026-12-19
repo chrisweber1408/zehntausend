@@ -12,6 +12,7 @@ Gewürfelt wird mit echten Würfeln am Tisch – die App übernimmt Punkte, Rege
   - **Spielende**: Sofortiger Sieg oder Schlussrunde (die laufende Runde wird zu Ende gespielt – nur wer nach dem Auslöser noch dran ist, hat einen letzten Zug)
   - **Exakt treffen**: Überwurf verfällt wie ein Nullwurf
 - **Rückgängig** für jeden einzelnen Schritt (auch nach Spielende)
+- **Vollbild**-Button (Android, iPad, Desktop) – als Home-Bildschirm-App startet sie direkt randlos
 - **Historie**: jedes beendete Spiel wird gespeichert – Siegbilanz pro Spieler (Heute / Alle) und Liste aller Spiele mit Punkten
 - Spielstand wird automatisch im `localStorage` gespeichert (Reload-sicher)
 - Sieger-Modal mit Platzierung und „Revanche mit gleichen Spielern“ (Startspieler rotiert)

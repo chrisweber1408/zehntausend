@@ -9,6 +9,7 @@ import {
   type GameState,
 } from '../game'
 import { ACCENTS, Btn, cx } from './ui'
+import { FullscreenButton } from './FullscreenButton'
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -82,9 +83,12 @@ export function SetupScreen({
             <h1 className="text-4xl font-black tracking-tight">10.000</h1>
             <p className="text-slate-400">Zehntausend · Punkte-Tracker für den Spieltisch</p>
           </div>
-          <Btn variant="ghost" className="ml-auto h-12 px-4" onClick={onShowHistory}>
-            📜 Historie{state.results.length > 0 ? ` (${state.results.length})` : ''}
-          </Btn>
+          <div className="ml-auto flex gap-2">
+            <FullscreenButton className="h-12 px-3" />
+            <Btn variant="ghost" className="h-12 px-4" onClick={onShowHistory}>
+              📜 Historie{state.results.length > 0 ? ` (${state.results.length})` : ''}
+            </Btn>
+          </div>
         </header>
 
         <Section title="Anzahl Spieler">

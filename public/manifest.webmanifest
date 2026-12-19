@@ -1,0 +1,16 @@
+{
+  "name": "10.000 – Würfelspiel",
+  "short_name": "10.000",
+  "description": "Punkte-Tracker für das Würfelspiel 10.000 (Zehntausend)",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
